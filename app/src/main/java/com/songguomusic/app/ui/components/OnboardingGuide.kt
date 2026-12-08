@@ -471,8 +471,8 @@ internal enum class OnboardingScene(
         steps = listOf(
             OnboardingStep(
                 id = "immersive_particles",
-                title = "拨动粒子 · 轻触切歌单架",
-                detail = "单指在粒子封面上滑动可实时旋转互动；轻触舞台空白处可展开或收起 3D 歌单架。",
+                title = "拨动粒子 · 双击切歌单架",
+                detail = "单指在粒子封面上滑动可实时旋转互动；双击舞台可展开或收起 3D 歌单架。",
                 anchorKey = "immersive_stage",
                 cornerRadiusDp = 28f,
                 paddingDp = 4f,
