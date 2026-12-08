@@ -593,6 +593,7 @@ private fun AppRootContent(measureHomeStartup: Boolean, motionSettingsReady: Boo
     val playerViewModel: PlayerViewModel = hiltViewModel()
     val updateViewModel: UpdateViewModel = hiltViewModel()
     val statementViewModel: AppStatementViewModel = hiltViewModel()
+    val onboardingGuideViewModel: OnboardingGuideViewModel = hiltViewModel()
     val uiBackgroundViewModel: UiBackgroundViewModel = hiltViewModel()
     val customBackgroundUri by uiBackgroundViewModel.image.collectAsStateWithLifecycle()
     var customPageViewport by remember { mutableStateOf(IntSize.Zero) }
@@ -1476,6 +1477,35 @@ private fun AppRootContent(measureHomeStartup: Boolean, motionSettingsReady: Boo
                 IsolatedAppRootScope {
                     val statementAcknowledged by statementViewModel.acknowledged.collectAsStateWithLifecycle()
                     val statementDialogVisible = statementAcknowledged == false
+                    val seenOnboardingScenes by onboardingGuideViewModel.seenScenes.collectAsStateWithLifecycle()
+                    val onboardingAnchors = LocalOnboardingAnchors.current
+                    val accountSheetExpanded = onboardingAnchors.accountSheetExpanded.value
+                    val playerActiveForOnboarding = playerOwnsInput && currentRoute != Routes.IMMERSIVE
+                    val accountActiveForOnboarding = accountOwnsInput && currentRoute == Routes.ROOT && !playerTransitionVisible
+                    val activeOnboardingScene = when {
+                        currentRoute == Routes.IMMERSIVE -> OnboardingScene.IMMERSIVE
+                        playerActiveForOnboarding -> OnboardingScene.PLAYER
+                        accountActiveForOnboarding -> if (accountSheetExpanded) OnboardingScene.ACCOUNT_EXPANDED else OnboardingScene.ACCOUNT
+                        currentRoute == Routes.DAILY_PATTERN || currentRoute == Routes.DAILY_COLLECTION_PATTERN ->
+                            OnboardingScene.DAILY_CD
+                        currentRoute == Routes.PLAYLIST_PATTERN ||
+                            currentRoute == Routes.NETEASE_PLAYLIST_PATTERN ||
+                            currentRoute == Routes.PLATFORM_PLAYLIST_PATTERN -> OnboardingScene.PLAYLIST
+                        currentRoute == Routes.ROOT -> when (topLevelPagerState.currentPage) {
+                            SongChromeDestination.Home.ordinal -> OnboardingScene.HOME
+                            SongChromeDestination.Library.ordinal -> OnboardingScene.LIBRARY
+                            SongChromeDestination.Archive.ordinal -> OnboardingScene.ARCHIVE
+                            else -> null
+                        }
+                        else -> null
+                    }
+                    val onboardingAllowed = startupReady &&
+                        statementAcknowledged == true &&
+                        (!accountOwnsInput || accountActiveForOnboarding) &&
+                        !homeSearchActive &&
+                        !homeModuleTrayVisible &&
+                        !queueOwnsInput &&
+                        (!playerTransitionVisible || playerActiveForOnboarding || currentRoute == Routes.IMMERSIVE)
                     AppUpdateHost(
                         viewModel = updateViewModel,
                         allowAutomaticCheck = startupReady && !statementDialogVisible && currentRoute == Routes.ROOT &&
@@ -1489,6 +1519,14 @@ private fun AppRootContent(measureHomeStartup: Boolean, motionSettingsReady: Boo
                             onAcknowledge = statementViewModel::acknowledge,
                         )
                     }
+                    OnboardingGuideOverlay(
+                        scene = activeOnboardingScene,
+                        seenScenes = seenOnboardingScenes,
+                        enabled = onboardingAllowed,
+                        glassColor = miniBarColor,
+                        onAcknowledge = onboardingGuideViewModel::markSeen,
+                        onSkipAll = onboardingGuideViewModel::skipAll,
+                    )
                 }
             }
             Box(Modifier.fillMaxSize()) {

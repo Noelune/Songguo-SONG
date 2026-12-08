@@ -86,11 +86,13 @@ import com.songguomusic.app.data.model.MusicSource
 import com.songguomusic.app.data.plugins.InstalledMusicPlugin
 import com.songguomusic.app.data.plugins.PluginLoginRequest
 import com.songguomusic.app.ui.components.GlassIconButton
+import com.songguomusic.app.ui.components.LocalOnboardingAnchors
 import com.songguomusic.app.ui.components.LocalRootCardSlotBridge
 import com.songguomusic.app.ui.components.MusicSourceAccountMark
 import com.songguomusic.app.ui.components.MusicSourceMark
 import com.songguomusic.app.ui.components.SettingsReferenceGlassInk
 import com.songguomusic.app.ui.components.SettingsReferenceGlassSecondaryInk
+import com.songguomusic.app.ui.components.onboardingAnchor
 import com.songguomusic.app.ui.components.songMetadataMarquee
 import com.songguomusic.app.ui.motion.LocalSongMotion
 import com.songguomusic.app.ui.screens.home.ListeningCardPalette
@@ -169,6 +171,11 @@ internal fun MusicSourceSwitcher(
     var showFullList by rememberSaveable { mutableStateOf(loginRequestKey != null) }
     var enteredFullFromQuick by rememberSaveable { mutableStateOf(false) }
     val complete = showFullList || signedInRows.isEmpty()
+    val onboardingAnchors = LocalOnboardingAnchors.current
+    DisposableEffect(onboardingAnchors, complete, enabled) {
+        onboardingAnchors.accountSheetExpanded.value = enabled && complete
+        onDispose { onboardingAnchors.accountSheetExpanded.value = false }
+    }
     val canReturnToQuick = enteredFullFromQuick && signedInRows.isNotEmpty()
     val card = LocalRootCardSlotBridge.current
     val density = LocalDensity.current
@@ -355,7 +362,7 @@ internal fun MusicSourceSwitcher(
     val localResize = if (card == null)
         Modifier.animateContentSize(animationSpec = motion.spatialSpring(), alignment = Alignment.BottomEnd)
     else Modifier
-    BoxWithConstraints(modifier.fillMaxWidth().testTag("music_source_switcher").then(localResize)
+    BoxWithConstraints(modifier.fillMaxWidth().onboardingAnchor("account_sheet_card", enabled = enabled).testTag("music_source_switcher").then(localResize)
         .sourceCardSwipe(
             enabled = canExpand,
             onProgress = { swipeProgress = (-it).coerceIn(0f, 1f) },
@@ -390,7 +397,7 @@ internal fun MusicSourceSwitcher(
                         }
                     }
                 } else if (showHint) {
-                    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                    Box(Modifier.fillMaxWidth().onboardingAnchor("account_sheet_hint", enabled = enabled), contentAlignment = Alignment.Center) {
                         SourceExpandHint(expanded = complete, enabled = enabled,
                             onClick = {
                                 sourceHaptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)

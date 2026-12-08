@@ -1,6 +1,7 @@
 package com.songguomusic.app.ui.screens.player
 
 import com.songguomusic.app.ui.components.ProvideGlassArtworkBackdrop
+import com.songguomusic.app.ui.components.onboardingAnchor
 import com.songguomusic.app.ui.components.demoLiquidGlass
 import com.songguomusic.app.ui.components.SoftLiquidFavoriteButton
 import com.songguomusic.app.ui.components.demoGlassForegroundColor
@@ -40,6 +41,7 @@ import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -600,6 +602,16 @@ fun NowPlayingScreen(
             )
         }
         if (upperStage == PlayerUpperStage.ARTWORK) {
+            // Zero-input anchor matching the sharp square album artwork area for onboarding spotlight.
+            Box(
+                Modifier
+                    .align(Alignment.TopCenter)
+                    .statusBarsPadding()
+                    .padding(top = 18.dp, start = 24.dp, end = 24.dp)
+                    .fillMaxWidth()
+                    .aspectRatio(1f)
+                    .onboardingAnchor("player_cover"),
+            )
             // Preserve the original artwork tap target exactly; only the layer behind it changed.
             Box(
                 Modifier
@@ -1202,7 +1214,8 @@ internal fun SongInformationRow(
                         tint = SoftLiquidPearlWhite.copy(alpha = 0.88f),
                         modifier = Modifier
                             .size(PlayerControlGlyphSize)
-                            .alignToPlayerEndEdge(),
+                            .alignToPlayerEndEdge()
+                            .onboardingAnchor("player_queue_btn"),
                     )
                 }
             }
@@ -1482,7 +1495,7 @@ private fun BottomPlayerToolbar(
         PlayerEdgeActionSlot {
             IconButton(
                 onClick = onOpenImmersive,
-                modifier = Modifier.fillMaxSize().surfaceReturnTarget("immersive:player"),
+                modifier = Modifier.fillMaxSize().onboardingAnchor("player_immersive").surfaceReturnTarget("immersive:player"),
             ) {
                 SoftLiquidIcon(
                     glyph = SoftLiquidGlyph.IMMERSIVE,

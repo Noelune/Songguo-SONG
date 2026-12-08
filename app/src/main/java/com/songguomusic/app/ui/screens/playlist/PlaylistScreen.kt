@@ -1,5 +1,6 @@
 package com.songguomusic.app.ui.screens.playlist
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -33,6 +34,7 @@ import com.songguomusic.app.ui.components.AddToPlaylistDialog
 import com.songguomusic.app.ui.components.PageCardMetrics
 import com.songguomusic.app.ui.components.LiquidGlassConfirmDialog
 import com.songguomusic.app.ui.components.SongRow
+import com.songguomusic.app.ui.components.onboardingAnchor
 import com.songguomusic.app.ui.screens.home.animateListeningCardPalette
 import com.songguomusic.app.ui.screens.home.deriveAmbientCollectionPalette
 
@@ -168,6 +170,7 @@ fun PlaylistScreen(
                         contentType = { _, _ -> "local_playlist_song" },
                     ) { visibleIndex, indexedSong ->
                         val (originalIndex, song) = indexedSong
+                        Box(Modifier.fillMaxWidth().onboardingAnchor("playlist_first_song", enabled = visibleIndex == 0)) {
                         PlaylistSelectableSongRow(selection, originalIndex, song, enabled = !batchBusy) {
                         val isSongFavorite by remember(song.id, favoriteIdsState) {
                             derivedStateOf { song.id in favoriteIdsState.value }
@@ -196,6 +199,7 @@ fun PlaylistScreen(
                                 }
                             },
                         )
+                        }
                         }
                         if (visibleIndex < visibleSongs.lastIndex) {
                             PlaylistSongDivider(

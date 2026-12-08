@@ -301,6 +301,7 @@ internal fun ImmersivePlaybackCard(
         }
         .then(if (sharedPlaybackGlass && !referencePlaybackGlass)
             Modifier.unifiedPlaybackGlassShadow(shape) else Modifier)
+        .onboardingAnchor("immersive_controls", enabled = active)
         .clip(shape)
         .pointerInput(openSwipeThreshold) {
             var horizontal = 0f

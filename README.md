@@ -4,7 +4,7 @@ Android 原生多音源音乐播放器，基于 Kotlin、Jetpack Compose、Backd
 
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
 [![Android](https://img.shields.io/badge/Android-8.0%2B-3DDC84.svg)](#下载与安装)
-[![Release](https://img.shields.io/badge/Release-v1.0.24-FF6B4A.svg)](../../releases)
+[![Release](https://img.shields.io/badge/Release-v1.0.25-FF6B4A.svg)](../../releases)
 
 ---
 
@@ -30,12 +30,13 @@ Android 原生多音源音乐播放器，基于 Kotlin、Jetpack Compose、Backd
 - **时光藏馆**：本地记录的 10 周封面日历墙与聆听曲线，支持点击日期查看当天曲目及切换「分钟 / 首数」曲线。
 - **开放插件管理**：在「设置 → 插件管理」中可按 MyGo 云音乐插件规范自行导入插件（本仓库与公开安装包**不内置**任何第三方插件）。
 - **本地加密备份与恢复**：可将本机聆听记录与配置加密导出为本地备份文件，随时恢复。
+- **首次分页面操作引导**：首次进入各界面时以彩色光圈与液态玻璃卡片提示隐性手势与快捷操作，可随时跳过或在「设置 → 使用声明」中重置。
 
 ---
 
 ## 下载与安装
 
-前往本仓库 [Releases](../../releases) 页面下载最新正式安装包 `SONG-v1.0.24.apk` 安装即可（最低要求 Android 8.0 / API 26）。
+前往本仓库 [Releases](../../releases) 页面下载最新正式安装包 `SONG-v1.0.25.apk` 安装即可（最低要求 Android 8.0 / API 26）。
 
 - 公开安装包由正式证书签名，不含任何私有账号凭据、不预装第三方插件、不含广告或统计 SDK。
 - 软件内「设置 → 使用声明」与首次安装打开弹窗中均内置完整声明说明。

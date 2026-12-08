@@ -332,7 +332,7 @@ internal fun DailyCoverShelf(
                                 }
                             drawRect(fadeBrush, blendMode = BlendMode.DstIn)
                         }
-                    }.testTag("daily_cover_shelf")) {
+                    }.onboardingAnchor("daily_cd_shelf").testTag("daily_cover_shelf")) {
                     val density = LocalDensity.current
                     val cardSize = minOf((maxWidth + RecommendationHorizontalPadding * 2f) * .76f,
                         maxHeight * .72f, 276.dp)
@@ -456,7 +456,8 @@ internal fun DailyCoverShelf(
             )
         }
         DailyShelfListHint(onShowList, swipeProgress,
-            Modifier.align(Alignment.BottomCenter).padding(bottom = hintBottomClearance))
+            Modifier.align(Alignment.BottomCenter).padding(bottom = hintBottomClearance)
+                .onboardingAnchor("daily_cd_list"))
     }
 }
 

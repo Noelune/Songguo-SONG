@@ -36,6 +36,13 @@ internal const val MIN_LYRICS_FONT_SIZE_SP = 18f
 internal const val MAX_LYRICS_FONT_SIZE_SP = 30f
 internal const val DEFAULT_NEIGHBOR_PREFETCH_COUNT = 3
 internal const val MAX_NEIGHBOR_PREFETCH_COUNT = 5
+internal const val ONBOARDING_SKIP_ALL_TOKEN = "*"
+
+internal fun decodeSeenOnboardingScenes(stored: String?): Set<String> =
+    stored.orEmpty().split(',').map(String::trim).filter(String::isNotEmpty).toSet()
+
+internal fun encodeSeenOnboardingScenes(scenes: Set<String>): String =
+    scenes.filter(String::isNotBlank).sorted().joinToString(",")
 
 data class PlaybackInterruptionSettings(
     val resumeAfterInterruption: Boolean = true,
@@ -86,6 +93,7 @@ class SettingsRepository internal constructor(
         val HOME_BACKGROUND_SOURCE = stringPreferencesKey("home_background_source_v1")
         val HOME_BACKGROUND_CROP = stringPreferencesKey("home_background_crop_v1")
         val APP_STATEMENT_ACKNOWLEDGED = booleanPreferencesKey("app_statement_acknowledged_v1")
+        val SEEN_ONBOARDING_SCENES = stringPreferencesKey("seen_onboarding_scenes_v1")
     }
 
     val playbackInterruptionSettings: Flow<PlaybackInterruptionSettings> = store.data.map {
@@ -106,6 +114,27 @@ class SettingsRepository internal constructor(
 
     suspend fun acknowledgeAppStatement() {
         store.edit { it[Keys.APP_STATEMENT_ACKNOWLEDGED] = true }
+    }
+
+    val seenOnboardingScenes: Flow<Set<String>> = store.data.map { preferences ->
+        decodeSeenOnboardingScenes(preferences[Keys.SEEN_ONBOARDING_SCENES])
+    }.distinctUntilChanged()
+
+    suspend fun markOnboardingSceneSeen(sceneId: String) {
+        if (sceneId.isBlank()) return
+        store.edit { preferences ->
+            val current = decodeSeenOnboardingScenes(preferences[Keys.SEEN_ONBOARDING_SCENES])
+            if (ONBOARDING_SKIP_ALL_TOKEN in current || sceneId in current) return@edit
+            preferences[Keys.SEEN_ONBOARDING_SCENES] = encodeSeenOnboardingScenes(current + sceneId)
+        }
+    }
+
+    suspend fun skipAllOnboardingScenes() {
+        store.edit { it[Keys.SEEN_ONBOARDING_SCENES] = ONBOARDING_SKIP_ALL_TOKEN }
+    }
+
+    suspend fun resetOnboardingScenes() {
+        store.edit { it.remove(Keys.SEEN_ONBOARDING_SCENES) }
     }
 
     val autoAdaptQualityByNetwork: Flow<Boolean> = store.data.map { preferences ->

@@ -321,7 +321,9 @@ internal fun ArchiveRecordsContent(
             item("calendar") {
                 Column(Modifier.fillMaxWidth()) {
                     HomeListeningWall(
-                        modifier = Modifier.padding(top = 12.dp).onGloballyPositioned {
+                        modifier = Modifier.padding(top = 12.dp)
+                            .onboardingAnchor("archive_wall", enabled = sceneEnabled)
+                            .onGloballyPositioned {
                             recordAnchor(ArchiveWallDayRecords, it.boundsInWindow())
                         },
                         today = state.today, date = date,
@@ -342,7 +344,8 @@ internal fun ArchiveRecordsContent(
                         },
                         registerArchiveReadiness = true,
                     )
-                    Box(Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 12.dp)) {
+                    Box(Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 12.dp)
+                        .onboardingAnchor("archive_curve", enabled = sceneEnabled)) {
                         ArchiveListeningCurve(
                             state.curveMonth, state.today, date, state.calendarDays, metric, metricMix,
                             onMetric = { metricName = it.name }, onDate = {},

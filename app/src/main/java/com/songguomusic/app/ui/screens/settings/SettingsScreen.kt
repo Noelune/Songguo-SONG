@@ -198,6 +198,10 @@ class SettingsViewModel @Inject constructor(
         viewModelScope.launch { settingsRepository.setOnlyLoggedInSearchSources(enabled) }
     }
 
+    fun resetOnboardingGuides() {
+        viewModelScope.launch { settingsRepository.resetOnboardingScenes() }
+    }
+
     val archiveIncludeShortPreviews: StateFlow<Boolean> = settingsRepository.archiveIncludeShortPreviews
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000L), false)
 
@@ -557,7 +561,10 @@ internal fun SettingsScreen(
                 backupDownloadsContent()
             }
             settingsSection(selectedCategory, "app-statement", 0.dp) {
-                AppStatementSettingsContent(glassShape)
+                AppStatementSettingsContent(
+                    glassShape = glassShape,
+                    onResetOnboarding = viewModel::resetOnboardingGuides,
+                )
             }
         }
         }

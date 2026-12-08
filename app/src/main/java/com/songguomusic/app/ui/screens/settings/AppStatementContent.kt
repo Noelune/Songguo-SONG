@@ -10,6 +10,10 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
@@ -84,7 +88,11 @@ class AppStatementViewModel @Inject constructor(
 }
 
 @Composable
-internal fun AppStatementSettingsContent(glassShape: Shape) {
+internal fun AppStatementSettingsContent(
+    glassShape: Shape,
+    onResetOnboarding: () -> Unit = {},
+) {
+    var guideResetDone by remember { mutableStateOf(false) }
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -111,6 +119,40 @@ internal fun AppStatementSettingsContent(glassShape: Shape) {
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
+        }
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .settingsDetailSurface(glassShape)
+                .padding(horizontal = 18.dp, vertical = 15.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            Text(
+                text = "新手操作引导",
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+            Text(
+                text = if (guideResetDone) "已重置，回到主页、音乐库、藏馆或播放页时将重新显示操作小技巧。"
+                else "如需重温主页编辑、3D CD 架、藏馆与沉浸舞台等隐性手势，可点击下方按钮重新开启。",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            UpdateActionButton(
+                label = if (guideResetDone) "已重新开启新手引导" else "重新显示新手引导",
+                onClick = {
+                    onResetOnboarding()
+                    guideResetDone = true
+                },
+                enabled = !guideResetDone,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag("settings_reset_onboarding"),
+                containerColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f),
+                borderColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.22f),
+                contentColor = MaterialTheme.colorScheme.onSurface,
+            )
         }
     }
 }

@@ -22,6 +22,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.lerp
 import com.songguomusic.app.ui.components.GlassIconButton
 import com.songguomusic.app.ui.components.MusicSourceAccountMark
+import com.songguomusic.app.ui.components.onboardingAnchor
 import com.songguomusic.app.ui.components.musicSourceMarkLabel
 import com.songguomusic.app.ui.components.SoftLiquidGlyph
 import com.songguomusic.app.ui.components.clearLiquidGlass
@@ -162,7 +163,7 @@ internal fun SongChromeBottomNavigation(
                     ChromeDockBackground(circle, Modifier.matchParentSize())
                     Box(Modifier.fillMaxSize().recordSurfaceVisual(accountForeground)) {
                         GlassIconButton(onClick = { currentAccount() }, enabled = enabled, trackSource = false,
-                            modifier = Modifier.fillMaxSize().testTag("chrome_account_button")) {
+                            modifier = Modifier.fillMaxSize().onboardingAnchor("chrome_account").testTag("chrome_account_button")) {
                             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                                 val sourceLabel = musicSourceMarkLabel(activeSourceSelection, activeSourceLabel)
                                 MusicSourceAccountMark(

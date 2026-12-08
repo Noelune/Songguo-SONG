@@ -247,7 +247,9 @@ internal fun PlaylistTopBarMorph(
                         layout(lens.width, lens.height) { lens.place(0, 0) }
                     }) {
                         Box(Modifier.matchParentSize().padding(surfaceInset)) {
-                            Box(Modifier.fillMaxSize().onGloballyPositioned { shellCoordinates[0] = it }
+                            Box(Modifier.fillMaxSize()
+                                .onboardingAnchor("playlist_top_actions", enabled = !inputActive.value)
+                                .onGloballyPositioned { shellCoordinates[0] = it }
                                 .recordSurfaceVisual(shell)) {
                                 // Use the same painted bounds for the visible glass and menu handoff.
                                 if (toolbarBackdrop != null) {

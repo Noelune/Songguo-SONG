@@ -82,6 +82,7 @@ import com.songguomusic.app.ui.components.LocalGlassBackgroundBackdrop
 import com.songguomusic.app.ui.components.PageCardMetrics
 import com.songguomusic.app.ui.components.PageHeaderMetrics
 import com.songguomusic.app.ui.components.clearLiquidGlass
+import com.songguomusic.app.ui.components.onboardingAnchor
 import com.songguomusic.app.ui.glass.GlassRenderRole
 import com.songguomusic.app.ui.motion.LocalSongMotion
 import com.songguomusic.app.ui.theme.SongText as Text
@@ -207,7 +208,10 @@ internal fun HomeModuleFrame(
     content: @Composable () -> Unit,
 ) {
     val title = module.title()
-    Box(modifier.fillMaxWidth().testTag("home_module_${module.id}")
+    val anchorModifier = if (moveUp == null) {
+        Modifier.onboardingAnchor("home_card")
+    } else Modifier
+    Box(modifier.fillMaxWidth().then(anchorModifier).testTag("home_module_${module.id}")
         .then(if (editing) Modifier.semantics {
             customActions = buildList {
                 add(CustomAccessibilityAction("将${title}移入收纳箱") { onRemove(); true })

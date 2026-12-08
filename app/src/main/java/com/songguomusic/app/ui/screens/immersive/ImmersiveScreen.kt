@@ -91,6 +91,7 @@ import com.songguomusic.app.ui.glass.GlassComponent
 import com.songguomusic.app.ui.glass.LocalGlassConfiguration
 import com.songguomusic.app.ui.components.SoftLiquidGlyph
 import com.songguomusic.app.ui.components.SoftLiquidIcon
+import com.songguomusic.app.ui.components.onboardingAnchor
 import com.songguomusic.app.ui.motion.LocalSongMotion
 import com.songguomusic.app.ui.motion.SongMotionDurations
 import com.songguomusic.app.ui.motion.SourceSurfaceKind
@@ -416,6 +417,16 @@ fun ImmersiveScreen(
                     )
                 }
         }) {
+            if (active && !shelfOpen && detail == null) {
+                val stageSide = minOf(sceneWidth - 48.dp, (closedStageBottom - stageTouchTop - 16.dp).coerceAtLeast(120.dp))
+                Box(
+                    Modifier
+                        .align(Alignment.TopCenter)
+                        .padding(top = stageTouchTop)
+                        .size(stageSide)
+                        .onboardingAnchor("immersive_stage"),
+                )
+            }
             // The real background and Emily remain the earlier producer. The shelf
             // samples that body and covers its lyrics without shrinking their viewport.
             IsolatedShelfGlassFacesHost(cards, shelfPosition, shelfRevealState, detailRevealState,

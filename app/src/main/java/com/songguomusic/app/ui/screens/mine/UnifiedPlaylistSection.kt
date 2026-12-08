@@ -44,6 +44,7 @@ import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.LibraryMusic
 import com.songguomusic.app.ui.components.LiquidGlassDropdownMenu
+import com.songguomusic.app.ui.components.onboardingAnchor
 import com.songguomusic.app.ui.components.GlassDropdownMenuItem as DropdownMenuItem
 import androidx.compose.material3.Icon
 import com.songguomusic.app.ui.components.GlassIconButton as IconButton
@@ -147,7 +148,7 @@ internal fun UnifiedPlaylistHeader(
             val slots = LibraryCategory.entries.size + 1
             val actionWidth = ((maxWidth - gap - 8.dp) / slots).coerceIn(0.dp, PageHeaderMetrics.TouchSize)
             Row(
-                Modifier.fillMaxWidth().testTag("library_header_controls"),
+                Modifier.fillMaxWidth().onboardingAnchor("library_tabs", enabled = isPageActive).testTag("library_header_controls"),
                 horizontalArrangement = Arrangement.spacedBy(gap),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -243,6 +244,7 @@ internal fun UnifiedPlaylistRow(
         modifier = modifier
             .fillMaxWidth()
             .height(musicListRowStride())
+            .onboardingAnchor("library_first_playlist", enabled = isPageActive && index == 0)
             .then(if (pageSourceKey != null && enabled && !dragging) Modifier
                 .surfaceReturnTarget(pageSourceKey, cornerRadius = 0.dp)
                 .testTag("card_page_source_$pageSourceKey") else Modifier)

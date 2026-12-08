@@ -71,6 +71,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.TextButton
 import com.songguomusic.app.ui.components.AccountPlaylistSongRow
+import com.songguomusic.app.ui.components.onboardingAnchor
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -516,7 +517,14 @@ internal fun PlaylistDetailHero(
                         }
                     } else Modifier,
                 ),
-        )
+        ) {
+            Box(
+                Modifier
+                    .fillMaxSize()
+                    .padding(horizontal = 52.dp, vertical = 6.dp)
+                    .onboardingAnchor("playlist_cover", enabled = coverLongPressActive),
+            )
+        }
         Box(
             Modifier.fillMaxWidth().layout { measurable, constraints ->
                 val progress = header?.titleProgress ?: 0f
@@ -922,6 +930,7 @@ internal fun RemotePlaylistDetailScaffold(
                                         key = { _, (index, _) -> rowKeys[index] },
                                         contentType = { _, _ -> "playlist_song" },
                                     ) { visibleIndex, (originalIndex, song) ->
+                                        Box(Modifier.fillMaxWidth().onboardingAnchor("playlist_first_song", enabled = visibleIndex == 0)) {
                                         PlaylistSelectableSongRow(selection, originalIndex, song, enabled = rowSelectionEnabled) {
                                             val rowFavorite by remember(song, isSongFavorite) {
                                                 derivedStateOf { isSongFavorite(song) }
@@ -942,6 +951,7 @@ internal fun RemotePlaylistDetailScaffold(
                                                 onAddToPlaylist = { onAddSongToPlaylist(song) },
                                                 onRemoveFromCurrent = { onRemoveSongFromCurrent(song) },
                                             )
+                                        }
                                         }
                                         if (visibleIndex < visibleSongs.lastIndex) {
                                             PlaylistSongDivider(palette = palette, contentStartPadding = 80.dp)

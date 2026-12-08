@@ -55,6 +55,7 @@ import com.songguomusic.app.ui.components.PageHeaderMetrics
 import com.songguomusic.app.ui.components.SoftLiquidGlyph
 import com.songguomusic.app.ui.components.SoftLiquidIcon
 import com.songguomusic.app.ui.components.clearLiquidGlass
+import com.songguomusic.app.ui.components.onboardingAnchor
 import com.songguomusic.app.ui.components.chrome.ProvideSongChromePlaybackMaterial
 import com.songguomusic.app.ui.components.rememberGlassIconIndication
 import com.songguomusic.app.ui.motion.LocalSongMotion
@@ -163,6 +164,7 @@ internal fun PlaylistBatchBar(
             }
 
             Box(Modifier.align(Alignment.CenterEnd).size(touchSize)
+                .onboardingAnchor("playlist_batch_btn", enabled = !active && visibleSongs.isNotEmpty())
                 .graphicsLayer { alpha = 1f - referenceCardSmoothPhase(progress.value, .03f, .34f) },
                 contentAlignment = Alignment.Center) {
                 if (!active) PlaylistBatchIcon(Icons.Filled.Checklist, "批量操作", "playlist_batch_enter",
