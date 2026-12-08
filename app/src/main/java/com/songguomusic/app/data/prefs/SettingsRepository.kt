@@ -85,6 +85,7 @@ class SettingsRepository internal constructor(
         val HOME_BACKGROUND_IMAGE = stringPreferencesKey("home_background_image_v1")
         val HOME_BACKGROUND_SOURCE = stringPreferencesKey("home_background_source_v1")
         val HOME_BACKGROUND_CROP = stringPreferencesKey("home_background_crop_v1")
+        val APP_STATEMENT_ACKNOWLEDGED = booleanPreferencesKey("app_statement_acknowledged_v1")
     }
 
     val playbackInterruptionSettings: Flow<PlaybackInterruptionSettings> = store.data.map {
@@ -98,6 +99,14 @@ class SettingsRepository internal constructor(
         ((preferences.asMap()[Keys.NEIGHBOR_PREFETCH_COUNT] as? Int) ?: DEFAULT_NEIGHBOR_PREFETCH_COUNT)
             .coerceIn(0, MAX_NEIGHBOR_PREFETCH_COUNT)
     }.distinctUntilChanged()
+
+    val appStatementAcknowledged: Flow<Boolean> = store.data.map { preferences ->
+        preferences[Keys.APP_STATEMENT_ACKNOWLEDGED] ?: false
+    }.distinctUntilChanged()
+
+    suspend fun acknowledgeAppStatement() {
+        store.edit { it[Keys.APP_STATEMENT_ACKNOWLEDGED] = true }
+    }
 
     val autoAdaptQualityByNetwork: Flow<Boolean> = store.data.map { preferences ->
         preferences[Keys.AUTO_ADAPT_QUALITY_BY_NETWORK] ?: true

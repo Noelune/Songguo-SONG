@@ -150,6 +150,8 @@ import com.songguomusic.app.ui.screens.catalog.CatalogResolvingPage
 import com.songguomusic.app.ui.screens.catalog.CatalogRoutes
 import com.songguomusic.app.ui.screens.catalog.CatalogArtistScreen
 import com.songguomusic.app.ui.screens.catalog.CatalogAlbumScreen
+import com.songguomusic.app.ui.screens.settings.AppStatementViewModel
+import com.songguomusic.app.ui.screens.settings.FirstLaunchStatementDialog
 import com.songguomusic.app.ui.screens.settings.SettingsScreen
 import com.songguomusic.app.update.AppUpdateHost
 import com.songguomusic.app.update.UpdateViewModel
@@ -590,6 +592,7 @@ private fun AppRootContent(measureHomeStartup: Boolean, motionSettingsReady: Boo
 
     val playerViewModel: PlayerViewModel = hiltViewModel()
     val updateViewModel: UpdateViewModel = hiltViewModel()
+    val statementViewModel: AppStatementViewModel = hiltViewModel()
     val uiBackgroundViewModel: UiBackgroundViewModel = hiltViewModel()
     val customBackgroundUri by uiBackgroundViewModel.image.collectAsStateWithLifecycle()
     var customPageViewport by remember { mutableStateOf(IntSize.Zero) }
@@ -1471,13 +1474,21 @@ private fun AppRootContent(measureHomeStartup: Boolean, motionSettingsReady: Boo
                 LocalPopupCoverBackdrop provides rootBodyBackdrop,
             ) {
                 IsolatedAppRootScope {
+                    val statementAcknowledged by statementViewModel.acknowledged.collectAsStateWithLifecycle()
+                    val statementDialogVisible = statementAcknowledged == false
                     AppUpdateHost(
                         viewModel = updateViewModel,
-                        allowAutomaticCheck = startupReady && currentRoute == Routes.ROOT &&
+                        allowAutomaticCheck = startupReady && !statementDialogVisible && currentRoute == Routes.ROOT &&
                             topLevelPagerState.currentPage != SongChromeDestination.Settings.ordinal,
-                        canShowDialog = currentRoute == Routes.ROOT && !accountOwnsInput,
+                        canShowDialog = !statementDialogVisible && currentRoute == Routes.ROOT && !accountOwnsInput,
                         glassColor = miniBarColor,
                     )
+                    if (statementDialogVisible) {
+                        FirstLaunchStatementDialog(
+                            glassColor = miniBarColor,
+                            onAcknowledge = statementViewModel::acknowledge,
+                        )
+                    }
                 }
             }
             Box(Modifier.fillMaxSize()) {

@@ -556,6 +556,9 @@ internal fun SettingsScreen(
                 // Keep the quieter card in the same artwork-derived color family as the primary card.
                 backupDownloadsContent()
             }
+            settingsSection(selectedCategory, "app-statement", 0.dp) {
+                AppStatementSettingsContent(glassShape)
+            }
         }
         }
         }
