@@ -44,15 +44,17 @@ internal object PlayerFactory {
             }
         }
 
-    // Start audible playback after ~550 ms of buffered audio for fast track start while keeping
-    // 2 s rebuffer cushion for weak-network stability.
+    // Seek responsiveness first: after a seek the player must resume quickly instead of
+    // waiting for a full 2 s rebuffer cushion. 600 ms is enough to hide jitter on Wi-Fi/5G
+    // while making drag-seek feel near-instant; steady playback still buffers ahead to 50 s.
     fun loadControl(): DefaultLoadControl = DefaultLoadControl.Builder()
         .setBufferDurationsMs(
             /* minBufferMs = */ 15_000,
             /* maxBufferMs = */ 50_000,
             /* bufferForPlaybackMs = */ 550,
-            /* bufferForPlaybackAfterRebufferMs = */ 2_000,
+            /* bufferForPlaybackAfterRebufferMs = */ 600,
         )
+        .setPrioritizeTimeOverSizeThresholds(true)
         .build()
 
     /** (mode, lazyOnlineQueue) -> (shuffleEnabled, repeatMode); mirrors applyPlayMode mapping. */

@@ -2366,11 +2366,18 @@ class PlayerController @Inject constructor(
                 pendingPlayer, lazyOnlineQueueRequest, _currentSong.value?.stableKey, target,
             ) == true
         if (!pendingSeek) emptyTimelineRecoveryProgress = null
+        // 顺序关键：先让播放器 seek 并刷新 UI 位置，听歌统计/落盘放到后面异步排队，
+        // 不能让一次拖动被 Room/DataStore 写入拖住起播。
         activePlayer?.seekTo(target)
         _positionMs.value = target
+        if (activePlayer != null && !activePlayer.playWhenReady) activePlayer.play()
         submitListening(captureListeningState(), time, ListeningBoundary(UUID.randomUUID().toString(), ListeningBoundaryKind.SEEK, before))
+        // 进度落盘节流：拖动松手 300ms 内合并成一次写，避免连续 seek 把写入队列打爆。
         if (activePlayer != null && !_onlineTransitionPending.value) {
-            flushPendingStats(_currentSong.value?.stableKey, activePlayer)
+            scope.launch {
+                delay(300L)
+                if (currentQueueIndex() >= 0) flushPendingStats(_currentSong.value?.stableKey, activePlayer)
+            }
         }
     }
 
