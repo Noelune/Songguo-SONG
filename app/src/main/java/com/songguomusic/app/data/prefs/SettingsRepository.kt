@@ -138,7 +138,8 @@ class SettingsRepository internal constructor(
     }
 
     val autoAdaptQualityByNetwork: Flow<Boolean> = store.data.map { preferences ->
-        preferences[Keys.AUTO_ADAPT_QUALITY_BY_NETWORK] ?: true
+        // Personal tuning: honour the chosen membership tier by default; network capping stays opt-in.
+        preferences[Keys.AUTO_ADAPT_QUALITY_BY_NETWORK] ?: false
     }.distinctUntilChanged()
 
     suspend fun setAutoAdaptQualityByNetwork(enabled: Boolean) {

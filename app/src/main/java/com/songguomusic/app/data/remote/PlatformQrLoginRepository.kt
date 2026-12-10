@@ -811,12 +811,12 @@ class PlatformQrLoginRepository @Inject constructor(
         const val QQ_WX_CHECK = "https://lp.open.weixin.qq.com/connect/l/qrconnect"
         const val QQ_WX_REDIRECT = "https://y.qq.com/portal/wx_redirect.html?login_type=2&surl=https://y.qq.com/"
         const val QQ_WX_APP_ID = "wx48db31d50e334801"
-        val QQ_MUSIC_ENDPOINTS = listOf("https://u.y.qq.com/cgi-bin/musicu.fcg", "https://szu.y.qq.com/cgi-bin/musicu.fcg", "https://shu.y.qq.com/cgi-bin/musicu.fcg")
+        val QQ_MUSIC_ENDPOINTS = PlatformEndpoints.QqMusicuCandidates
         val FORM = "application/x-www-form-urlencoded".toMediaType()
         const val KUGOU_QR_CREATE = "https://login-user.kugou.com/v2/qrcode"
         const val KUGOU_QR_CHECK = "https://login-user.kugou.com/v2/get_userinfo_qrcode"
         const val KUGOU_REGISTER = "https://userservice.kugou.com/risk/v2/r_register_dev"
-        const val KUGOU_WEB_SIGN = "NVPh5oo715z5DIWAeQlhMDsWXXQV4hwt"
+        const val KUGOU_WEB_SIGN = KugouWebProfile.H5Sign
         const val KUGOU_UA = "Android15-1070-11083-46-0-DiscoveryDRADProtocol-wifi"
         const val QISHUI_API_BASE = "https://api.qishui.com"
         val QISHUI_SESSION_COOKIE_NAMES = setOf("sessionid", "sessionid_ss", "sid_guard", "sid_tt")

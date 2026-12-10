@@ -651,7 +651,7 @@ class ExperimentalMusicProviders @Inject constructor(
         )
         params["key"] = md5(candidate.hash + edition.playbackKeySalt + edition.appId + mid + userId)
         params["signature"] = kugouAndroidSignature(params, "", edition.androidSalt)
-        val endpoint = "https://gateway.kugou.com/v5/url".toHttpUrl().newBuilder().apply {
+        val endpoint = PlatformEndpoints.KugouV5Url.toHttpUrl().newBuilder().apply {
             params.forEach { (key, value) -> addQueryParameter(key, value) }
         }.build()
         val request = Request.Builder().url(endpoint).get().header("Cookie", kugouRequestCookie(cookie))
@@ -735,7 +735,7 @@ class ExperimentalMusicProviders @Inject constructor(
         params["key"] = md5(candidate.hash + KUGOU_SIGN_KEY_SALT + KUGOU_WEB_APPID + mid + userId)
         val signText = params.entries.sortedBy { it.key }.joinToString("") { "${it.key}=${it.value}" }
         params["signature"] = md5(KUGOU_H5_SIGN + signText + KUGOU_H5_SIGN)
-        val endpoint = "https://gateway.kugou.com/v5/url".toHttpUrl().newBuilder().apply {
+        val endpoint = PlatformEndpoints.KugouV5Url.toHttpUrl().newBuilder().apply {
             params.forEach { (key, value) -> addQueryParameter(key, value) }
         }.build()
         val request = Request.Builder()
@@ -819,7 +819,7 @@ class ExperimentalMusicProviders @Inject constructor(
             "clientver" to edition.clientVersion, "clienttime" to now, "token" to token, "userid" to userId,
         )
         params["signature"] = kugouAndroidSignature(params, body.toString(), edition.androidSalt)
-        val endpoint = "https://tracker.kugou.com/v6/priv_url".toHttpUrl().newBuilder().apply {
+        val endpoint = PlatformEndpoints.KugouPrivUrl.toHttpUrl().newBuilder().apply {
             params.forEach { (key, value) -> addQueryParameter(key, value) }
         }.build()
         val request = Request.Builder().url(endpoint).post(body.toString().toRequestBody(JSON_MEDIA_TYPE))
@@ -976,16 +976,16 @@ class ExperimentalMusicProviders @Inject constructor(
         if (value.startsWith("http://")) "https://${value.removePrefix("http://")}" else value
 
     private companion object {
-        const val QQ_API = "https://u.y.qq.com/cgi-bin/musicu.fcg"
+        const val QQ_API = PlatformEndpoints.QqMusicu
         const val WEB_USER_AGENT =
             "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Mobile Safari/537.36"
         val JSON_MEDIA_TYPE = "application/json; charset=utf-8".toMediaType()
         const val KUGOU_UA = "Android15-1070-11083-46-0-DiscoveryDRADProtocol-wifi"
-        const val KUGOU_WEB_APPID = "1014"
-        const val KUGOU_H5_SRC_APPID = "2919"
+        const val KUGOU_WEB_APPID = KugouWebProfile.WebAppId
+        const val KUGOU_H5_SRC_APPID = KugouWebProfile.H5SrcAppId
         const val KUGOU_H5_CLIENTVER = "20000"
-        const val KUGOU_SIGN_KEY_SALT = "57ae12eb6890223e355ccfcb74edf70d"
-        const val KUGOU_H5_SIGN = "NVPh5oo715z5DIWAeQlhMDsWXXQV4hwt"
+        val KUGOU_SIGN_KEY_SALT: String = KugouWebProfile.SignKeySalt
+        const val KUGOU_H5_SIGN = KugouWebProfile.H5Sign
         const val KUGOU_H5_UA =
             "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
     }

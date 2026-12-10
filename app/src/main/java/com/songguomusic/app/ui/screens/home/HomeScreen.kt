@@ -224,6 +224,11 @@ fun HomeScreen(
                 if (neteaseLoggedIn) dailyStatus(neteaseRadarCount) else "登录后显示",
                 if (neteaseLoggedIn) neteaseRadarMosaic?.songs ?: neteaseRadarSongs else emptyList(),
                 neteaseRadarMosaic?.identity.takeIf { neteaseLoggedIn }, title = "私人雷达"),
+            RecommendationProvider.NETEASE_HEARTBEAT to RecommendationVisual(RecommendationProvider.NETEASE_HEARTBEAT,
+                Color(0xFFD6336C), Color(0xFFA61E4D), "网易云音乐",
+                if (neteaseLoggedIn) "按我喜欢的歌自动放" else "登录后显示",
+                if (neteaseLoggedIn) neteaseRadarSongs.take(9) else emptyList(),
+                null, title = "心动模式"),
             RecommendationProvider.QQ to RecommendationVisual(RecommendationProvider.QQ,
                 Color(0xFF31C27C), Color(0xFF1E8A55), "QQ音乐",
                 if (qqLoggedIn) dailyStatus(qqDailyCount) else "登录后显示",
@@ -974,13 +979,17 @@ private data class RecommendationVisual(
     val returnKey: String? = null,
 ) {
     val musicSource: MusicSource get() = source ?: when (provider) {
-        RecommendationProvider.NETEASE, RecommendationProvider.NETEASE_RADAR -> MusicSource.NETEASE
+        RecommendationProvider.NETEASE, RecommendationProvider.NETEASE_RADAR,
+        RecommendationProvider.NETEASE_HEARTBEAT -> MusicSource.NETEASE
         RecommendationProvider.QQ -> MusicSource.QQ
         RecommendationProvider.KUGOU -> MusicSource.KUGOU
         null -> MusicSource.PLUGIN
     }
-    val collection: NeteaseRecommendationCollection get() = if (provider == RecommendationProvider.NETEASE_RADAR)
-        NeteaseRecommendationCollection.RADAR else NeteaseRecommendationCollection.DAILY
+    val collection: NeteaseRecommendationCollection get() = when (provider) {
+        RecommendationProvider.NETEASE_RADAR -> NeteaseRecommendationCollection.RADAR
+        RecommendationProvider.NETEASE_HEARTBEAT -> NeteaseRecommendationCollection.HEARTBEAT
+        else -> NeteaseRecommendationCollection.DAILY
+    }
 }
 
 @Composable

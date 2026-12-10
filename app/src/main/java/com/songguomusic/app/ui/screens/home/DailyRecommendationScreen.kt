@@ -120,6 +120,7 @@ import kotlinx.coroutines.launch
 enum class NeteaseRecommendationCollection(val title: String) {
     DAILY("每日推荐"),
     RADAR("私人雷达"),
+    HEARTBEAT("心动模式"),
 }
 
 /** Freeze real songs and their owner before a picker or a sequential account mutation. */
@@ -246,6 +247,7 @@ class DailyRecommendationViewModel @Inject constructor(
                     NeteaseRecommendationCollection.RADAR -> neteaseAccountRepository.loadPrivateRadar(
                         forceRefresh, allowStaleOnFailure = !forceRefresh,
                     ).second
+                    NeteaseRecommendationCollection.HEARTBEAT -> neteaseAccountRepository.loadHeartbeatList()
                 } else {
                     platformAccountRepository.loadDailySongs(source, forceRefresh, allowStaleOnFailure = !forceRefresh)
                 }
@@ -295,6 +297,10 @@ class DailyRecommendationViewModel @Inject constructor(
                 notice.value = "歌曲信息已变化，请重试"
             } else {
                 val listName = if (source == MusicSource.NETEASE) collection.title else "每日推荐"
+                // 心动会话：播到队尾自动拉下一批；离开心动页播放其他队列时由下一次 playOnlineQueue 清零
+                playerController.heartbeatRefill = if (collection == NeteaseRecommendationCollection.HEARTBEAT) {
+                    { neteaseAccountRepository.loadHeartbeatList() }
+                } else null
                 playerController.playOnlineQueue(snapshot, index, playable, "${source.displayName}$listName")
                 resolution.message?.let { notice.value = it }
                 if (confirmPlaying && !awaitCdPlayback(playable.stableKey)) return@launchSingle

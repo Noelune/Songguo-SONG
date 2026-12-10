@@ -273,6 +273,10 @@ class PlayerController @Inject constructor(
     private var emptyTimelineResumeJob: Job? = null
     private var emptyTimelineRecoveryProgress: PlaybackRecoveryProgress? = null
     private var releasedPlayerDuration: PlaybackRecoveryDuration? = null
+    /** 心动/场景会话：播到队尾自动拉下一批续播；切歌单或退出心动时清零。 */
+    internal var heartbeatRefill: (suspend () -> List<Song>)? = null
+    private var heartbeatRefilling = false
+
     /** Non-null when Media3 holds only the current item while [queueSongs] holds the full online queue. */
     private var lazyOnlineQueueIndex: Int? = null
         set(value) {
@@ -303,7 +307,7 @@ class PlayerController @Inject constructor(
     // Media3 can synchronously report ENDED/position=0 while replacing the current
     // resource. Those callbacks are not a track boundary. Never hold this across
     // URL resolution or DataStore suspension, where a real track end still counts.
-    private var qualityMediaItemMutationDepth = 0
+    private val qualityMutationGuard = QualityMutationGuard()
     internal var playbackServiceAttached = false
     private val _onlineTransitionPending = MutableStateFlow(false)
     internal val onlineTransitionPending = _onlineTransitionPending.asStateFlow()
@@ -1168,71 +1172,14 @@ class PlayerController @Inject constructor(
     }
 
     private fun buildPlayer(): ExoPlayer {
-        val renderersFactory = object : DefaultRenderersFactory(context) {
-            override fun buildAudioSink(
-                context: Context,
-                enableFloatOutput: Boolean,
-                enableAudioOutputPlaybackParams: Boolean,
-            ): AudioSink {
-                // Keep SONG's existing 1.4 PCM buffering policy during the engine migration.
-                // 1.11 otherwise changes this to a fixed 500 ms output buffer.
-                val audioOutput = AudioTrackAudioOutputProvider.Builder(context)
-                    .setAudioTrackBufferSizeProvider(DefaultAudioTrackBufferSizeProvider.Builder()
-                        .setPcmBufferMultiplicationFactor(4)
-                        .setMinPcmBufferDurationUs(250_000)
-                        .setMaxPcmBufferDurationUs(750_000)
-                        .build())
-                    .build()
-                return VisualClockAudioSink(DefaultAudioSink.Builder(context)
-                    .setAudioOutputProvider(audioOutput)
-                    .setAudioProcessorChain(
-                        DefaultAudioSink.DefaultAudioProcessorChain(spectrumProcessor)
-                    )
-                    .setEnableFloatOutput(enableFloatOutput)
-                    .setEnableAudioOutputPlaybackParameters(enableAudioOutputPlaybackParams)
-                    .build(), spectrumProcessor)
-            }
-        }
-
-        // Start audible playback after ~550 ms of buffered audio for fast track start while keeping
-        // 2 s rebuffer cushion for weak-network stability.
-        val loadControl = DefaultLoadControl.Builder()
-            .setBufferDurationsMs(
-                /* minBufferMs = */ 15_000,
-                /* maxBufferMs = */ 50_000,
-                /* bufferForPlaybackMs = */ 550,
-                /* bufferForPlaybackAfterRebufferMs = */ 2_000,
-            )
-            .build()
-
-        return ExoPlayer.Builder(context, renderersFactory)
-            .setMediaSourceFactory(playbackMediaSourceFactory(context, httpClients))
-            .setLoadControl(loadControl)
-            // Preserve the existing position-update cadence for the native/Emily clock.
-            // Dynamic scheduling is a separate behavior change from this library upgrade.
-            .experimentalSetDynamicSchedulingEnabled(false)
-            // Until the actual timeline is known, retain the Wi-Fi policy for online playback.
-            .setWakeMode(C.WAKE_MODE_NETWORK)
-            .setAudioAttributes(
-                AudioAttributes.Builder()
-                    .setUsage(C.USAGE_MEDIA)
-                    .setContentType(C.AUDIO_CONTENT_TYPE_MUSIC)
-                    .build(),
-                /* handleAudioFocus = */ !interruptionSettings.allowConcurrentPlayback,
-            )
-            .setHandleAudioBecomingNoisy(true)
-            .setSeekBackIncrementMs(10_000)
-            .setSeekForwardIncrementMs(10_000)
-            .build()
-            .also { p ->
-                // Controller may outlive a released service/player instance. Rebuilt Media3 state
-                // must therefore inherit the remembered logical mode instead of reverting to loop.
-                p.shuffleModeEnabled = _playMode.value == PlayMode.SHUFFLE
-                p.repeatMode = when {
-                    _playMode.value == PlayMode.REPEAT_ONE -> Player.REPEAT_MODE_ONE
-                    lazyOnlineQueueIndex != null -> Player.REPEAT_MODE_OFF
-                    else -> Player.REPEAT_MODE_ALL
-                }
+        return PlayerFactory.build(
+            context = context,
+            spectrum = spectrumProcessor,
+            clients = httpClients,
+            allowConcurrentPlayback = interruptionSettings.allowConcurrentPlayback,
+            initialMode = _playMode.value,
+            lazyOnlineQueue = lazyOnlineQueueIndex != null,
+        ).also { p ->
                 p.addListener(object : Player.Listener {
                     override fun onTimelineChanged(timeline: Timeline, reason: Int) {
                         if (playerInstance !== p) return
@@ -1248,7 +1195,7 @@ class PlayerController @Inject constructor(
                     }
 
                     override fun onEvents(player: Player, events: Player.Events) {
-                        if (qualityMediaItemMutationDepth > 0) return
+                        if (qualityMutationGuard.isActive) return
                         if (playerInstance === p) {
                             publishMiniPlayPause(p)
                             if (events.containsAny(
@@ -1281,7 +1228,7 @@ class PlayerController @Inject constructor(
 
                     override fun onIsPlayingChanged(playing: Boolean) {
                         if (playerInstance !== p) return
-                        if (qualityMediaItemMutationDepth > 0) return
+                        if (qualityMutationGuard.isActive) return
                         if (playing) {
                             if (p.currentMediaItem?.mediaId == _currentSong.value?.stableKey) {
                                 playbackFailureNotices.clear()
@@ -1319,7 +1266,7 @@ class PlayerController @Inject constructor(
                     }
 
                     override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) {
-                        if (qualityMediaItemMutationDepth > 0 &&
+                        if (qualityMutationGuard.isActive &&
                             reason == Player.PLAY_WHEN_READY_CHANGE_REASON_END_OF_MEDIA_ITEM) return
                         if (reason == Player.PLAY_WHEN_READY_CHANGE_REASON_USER_REQUEST) {
                             historyPlaybackIntentEpoch++
@@ -1356,7 +1303,7 @@ class PlayerController @Inject constructor(
                             listeningIntent(ListeningEndReason.FINISHED, lastListeningState ?: captureListeningState())
                         }
                         spectrumProcessor.setMediaIdentity(mediaItem?.mediaId.orEmpty(), mediaItem?.localConfiguration?.uri?.toString().orEmpty())
-                        if (qualityMediaItemMutationDepth > 0 &&
+                        if (qualityMutationGuard.isActive &&
                             reason == Player.MEDIA_ITEM_TRANSITION_REASON_PLAYLIST_CHANGED &&
                             mediaItem?.mediaId == _currentSong.value?.stableKey) return
                         if (
@@ -1401,7 +1348,7 @@ class PlayerController @Inject constructor(
 
                     override fun onPlaybackStateChanged(playbackState: Int) {
                         if (playerInstance !== p) return
-                        if (qualityMediaItemMutationDepth > 0) return
+                        if (qualityMutationGuard.isActive) return
                         Log.d(TAG, "playbackState=$playbackState error=${p.playerError}")
                         when (playbackState) {
                             Player.STATE_READY -> {
@@ -2025,10 +1972,7 @@ class PlayerController @Inject constructor(
         }
     }
 
-    private inline fun <T> mutateQualityMediaItem(block: () -> T): T {
-        qualityMediaItemMutationDepth++
-        return try { block() } finally { qualityMediaItemMutationDepth-- }
-    }
+    private inline fun <T> mutateQualityMediaItem(block: () -> T): T = qualityMutationGuard.run(block)
 
     /** 播放模式轮换：列表循环 → 随机播放 → 单曲循环 */
     fun cyclePlayMode() {
@@ -2054,28 +1998,9 @@ class PlayerController @Inject constructor(
 
     private fun applyPlayMode(mode: PlayMode, persist: Boolean) {
         _playMode.value = mode
-        when (mode) {
-            PlayMode.LIST_LOOP -> {
-                player.shuffleModeEnabled = false
-                player.repeatMode = if (lazyOnlineQueueIndex == null) {
-                    Player.REPEAT_MODE_ALL
-                } else {
-                    Player.REPEAT_MODE_OFF
-                }
-            }
-            PlayMode.SHUFFLE -> {
-                player.shuffleModeEnabled = true
-                player.repeatMode = if (lazyOnlineQueueIndex == null) {
-                    Player.REPEAT_MODE_ALL
-                } else {
-                    Player.REPEAT_MODE_OFF
-                }
-            }
-            PlayMode.REPEAT_ONE -> {
-                player.shuffleModeEnabled = false
-                player.repeatMode = Player.REPEAT_MODE_ONE
-            }
-        }
+        val (shuffle, repeat) = PlayerFactory.playModeMapping(mode, lazyOnlineQueueIndex != null)
+        player.shuffleModeEnabled = shuffle
+        player.repeatMode = repeat
         _shuffleEnabled.value = player.shuffleModeEnabled
         _repeatMode.value = player.repeatMode
         resetOnlineShuffleNavigation()
@@ -2347,6 +2272,11 @@ class PlayerController @Inject constructor(
         prepareForExplicitPlayback()
         val restoredIndex = lazyOnlineQueueIndex
         if (restoredIndex != null && queueSongs.isNotEmpty()) {
+            // 心动会话尾部续拉：只剩当前一首且还有续拉器时先拉下一批再切歌
+            if (restoredIndex == queueSongs.lastIndex && _playMode.value != PlayMode.SHUFFLE && heartbeatRefill != null) {
+                refillHeartbeatQueue { playLazyOnlineQueueAt(nextLazyQueueIndex(restoredIndex)) }
+                return
+            }
             playLazyOnlineQueueAt(nextLazyQueueIndex(restoredIndex))
             return
         }
@@ -2376,6 +2306,32 @@ class PlayerController @Inject constructor(
             player.seekTo(0, 0L)
         }
         player.play()
+    }
+
+    /**
+     * 把当前歌词行写进系统通知/流体云展示位（ColorOS 媒体胶囊优先读展示标题）。
+     * 只换当前项元数据，不动播放流；行没变时直接返回，避免逐行重发通知。
+     */
+    @androidx.annotation.MainThread
+    internal fun publishCurrentLyricLine(songKey: String, line: String?) {
+        val song = _currentSong.value ?: return
+        if (song.stableKey != songKey) return
+        val active = playerInstance ?: return
+        val item = active.currentMediaItem ?: return
+        if (item.mediaId != songKey) return
+        val cleaned = line?.trim()?.takeIf(String::isNotBlank)
+        val currentDisplay = item.mediaMetadata.displayTitle?.toString()
+        if (cleaned == currentDisplay) return
+        val updated = item.buildUpon()
+            .setMediaMetadata(
+                item.mediaMetadata.buildUpon()
+                    .setDisplayTitle(cleaned)
+                    .setDisplaySubtitle(if (cleaned != null) song.title else null)
+                    .setDisplayDescription(cleaned)
+                    .build()
+            )
+            .build()
+        active.replaceMediaItem(active.currentMediaItemIndex, updated)
     }
 
     @androidx.annotation.MainThread
@@ -2656,6 +2612,32 @@ class PlayerController @Inject constructor(
         } else {
             nextOnlineQueueIndex(queueSongs.size, currentIndex)
         }
+
+    /** 队尾续拉一批（心动/场景会话）：新歌追加到队尾并发布队列，随后执行 [after] 切到下一首。 */
+    private fun refillHeartbeatQueue(after: () -> Unit) {
+        if (heartbeatRefilling) return
+        heartbeatRefilling = true
+        scope.launch {
+            try {
+                val refill = heartbeatRefill ?: return@launch
+                val fresh = try { refill() } catch (e: kotlinx.coroutines.CancellationException) { throw e }
+                catch (_: Exception) { emptyList() }
+                if (lazyOnlineQueueIndex == null) return@launch
+                val known = queueSongs.mapTo(mutableSetOf(), Song::stableKey)
+                val appended = fresh.filter { it.stableKey !in known }
+                if (appended.isNotEmpty()) {
+                    queueSongs.addAll(appended)
+                    appended.forEach { queueItemUids += nextQueueItemUid() }
+                    _queue.value = queueSongs.toList()
+                    resetOnlineShuffleNavigation()
+                    persistCurrentQueue()
+                }
+            } finally {
+                heartbeatRefilling = false
+            }
+            after()
+        }
+    }
 
     private fun previousLazyQueueIndex(currentIndex: Int): Int =
         if (_playMode.value == PlayMode.SHUFFLE) {

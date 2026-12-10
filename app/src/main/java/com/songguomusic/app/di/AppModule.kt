@@ -30,7 +30,7 @@ import retrofit2.Retrofit
 @InstallIn(SingletonComponent::class)
 object AppModule {
 
-    private const val NETEASE_BASE_URL = "https://music.163.com/"
+    private const val NETEASE_BASE_URL = com.songguomusic.app.data.remote.PlatformEndpoints.NeteaseBase
 
     @Provides
     @Singleton

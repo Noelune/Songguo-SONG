@@ -506,6 +506,11 @@ fun NowPlayingScreen(
         }
     }
     val activeLyric = lyrics?.lines?.getOrNull(currentLyricIndex)?.text?.takeIf(String::isNotBlank)
+    // 当前歌词行同步到系统通知/流体云展示位（行变化才发，见 PlayerController 内部去重）。
+    LaunchedEffect(song?.stableKey, activeLyric) {
+        val key = song?.stableKey ?: return@LaunchedEffect
+        viewModel.publishCurrentLyricLine(key, activeLyric)
+    }
     val compactLyricText = when {
         song == null -> ""
         lyricsLoading -> stringResource(R.string.lyrics_loading)

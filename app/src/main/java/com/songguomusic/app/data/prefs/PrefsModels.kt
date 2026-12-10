@@ -368,6 +368,7 @@ enum class HomeModule(
 ) {
     NETEASE_DAILY("recommendation:NETEASE", RecommendationProvider.NETEASE),
     NETEASE_RADAR("recommendation:NETEASE_RADAR", RecommendationProvider.NETEASE_RADAR),
+    NETEASE_HEARTBEAT("recommendation:NETEASE_HEARTBEAT", RecommendationProvider.NETEASE_HEARTBEAT),
     QQ_DAILY("recommendation:QQ", RecommendationProvider.QQ),
     KUGOU_DAILY("recommendation:KUGOU", RecommendationProvider.KUGOU),
     PLUGIN_RECOMMENDATIONS("plugin_recommendations"),
@@ -382,6 +383,7 @@ private val legacyHomeModuleOrder = HomeModule.entries.filterNot { it == HomeMod
 val DEFAULT_HOME_MODULE_ORDER: List<HomeModule> = listOf(
     HomeModule.NETEASE_DAILY,
     HomeModule.NETEASE_RADAR,
+    HomeModule.NETEASE_HEARTBEAT,
     HomeModule.QQ_DAILY,
     HomeModule.KUGOU_DAILY,
     HomeModule.PLUGIN_RECOMMENDATIONS,

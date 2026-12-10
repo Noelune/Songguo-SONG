@@ -286,7 +286,7 @@ class NeteaseLyricsEapiClient @Inject constructor(
             "${URLEncoder.encode(it.key, "UTF-8")}=${URLEncoder.encode(it.value, "UTF-8")}"
         }
         val request = Request.Builder()
-            .url("https://interface.music.163.com/eapi/${path.removePrefix("/api/")}")
+            .url("${PlatformEndpoints.NeteaseEapi}${path.removePrefix("/api/")}")
             .header("User-Agent", "NeteaseMusic 9.0.90/5038 (iPhone; iOS 16.2; zh_CN)")
             .header("Cookie", cookie)
             .post(FormBody.Builder().add("params", params).build())

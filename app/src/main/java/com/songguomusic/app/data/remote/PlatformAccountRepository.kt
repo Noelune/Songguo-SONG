@@ -1461,7 +1461,7 @@ class PlatformAccountRepository @Inject constructor(
                         })
                     })
                 }
-                val raw = executeReadJson(Request.Builder().url("https://u.y.qq.com/cgi-bin/musicu.fcg")
+                val raw = executeReadJson(Request.Builder().url(PlatformEndpoints.QqMusicu)
                     .post(payload.toString().toRequestBody(JSON)).header("Cookie", cookie)
                     .header("Referer", "https://y.qq.com/").header("User-Agent", QQ_PC_UA).build())
                 var page = parseQqCollection(raw, artists, offset)
@@ -1564,7 +1564,7 @@ class PlatformAccountRepository @Inject constructor(
                 })
             }
             check(session(album.source).first()?.takeIf { it.loggedIn }?.userId == before.userId) { "音乐账号已变化" }
-            val raw = executeAlbumCollectionWrite(Request.Builder().url("https://u.y.qq.com/cgi-bin/musicu.fcg")
+            val raw = executeAlbumCollectionWrite(Request.Builder().url(PlatformEndpoints.QqMusicu)
                 .post(payload.toString().toRequestBody(JSON)).header("Cookie", cookie)
                 .header("Referer", "https://y.qq.com/").header("User-Agent", QQ_PC_UA).build())
             val response = raw.obj("req")
@@ -2319,7 +2319,7 @@ class PlatformAccountRepository @Inject constructor(
                     put("param", buildJsonObject {})
                 })
             }
-            val request = Request.Builder().url("https://u.y.qq.com/cgi-bin/musicu.fcg")
+            val request = Request.Builder().url(PlatformEndpoints.QqMusicu)
                 .post(payload.toString().toRequestBody(JSON))
                 .header("Cookie", cookie).header("Referer", "https://y.qq.com/")
                 .header("User-Agent", QQ_PC_UA).build()
@@ -2611,7 +2611,7 @@ class PlatformAccountRepository @Inject constructor(
             })
         }
         val root = executeJson(
-            Request.Builder().url("https://u.y.qq.com/cgi-bin/musicu.fcg")
+            Request.Builder().url(PlatformEndpoints.QqMusicu)
                 .post(payload.toString().toRequestBody(JSON))
                 .header("Cookie", cookie)
                 .header("Referer", "https://y.qq.com/")
@@ -2668,7 +2668,7 @@ class PlatformAccountRepository @Inject constructor(
             })
         }
         val root = executeJson(
-            Request.Builder().url("https://u.y.qq.com/cgi-bin/musicu.fcg")
+            Request.Builder().url(PlatformEndpoints.QqMusicu)
                 .post(payload.toString().toRequestBody(JSON))
                 .header("Cookie", cookie)
                 .header("Referer", "https://y.qq.com/")
@@ -3743,7 +3743,7 @@ class PlatformAccountRepository @Inject constructor(
                 put("param", buildJsonObject { put("uin", qqUin(cookie)) })
             })
         }
-        val request = Request.Builder().url("https://u.y.qq.com/cgi-bin/musicu.fcg")
+        val request = Request.Builder().url(PlatformEndpoints.QqMusicu)
             .post(payload.toString().toRequestBody(JSON)).header("Cookie", cookie)
             .header("Referer", "https://y.qq.com/").header("User-Agent", QQ_PC_UA).build()
         return executeJson(request)
@@ -3764,7 +3764,7 @@ class PlatformAccountRepository @Inject constructor(
                 put("param", buildJsonObject {})
             })
         }
-        val request = Request.Builder().url("https://u.y.qq.com/cgi-bin/musicu.fcg")
+        val request = Request.Builder().url(PlatformEndpoints.QqMusicu)
             .post(payload.toString().toRequestBody(JSON)).header("Cookie", cookie)
             .header("Referer", "https://y.qq.com/").header("User-Agent", QQ_PC_UA).build()
         return executeJson(request)

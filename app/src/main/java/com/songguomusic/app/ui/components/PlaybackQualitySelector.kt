@@ -235,6 +235,21 @@ fun PlaybackQualityMenu(
         Column(
             Modifier.heightIn(max = menuMaxHeight).verticalScroll(scrollState).padding(4.dp),
         ) {
+            // Actual resolved tier first: membership/network downgrades must never be silent.
+            val actualLabel = options.firstOrNull { it.quality == qualityCap }?.title
+            Text(
+                text = if (qualityCap != null) {
+                    "本曲实际播放：$actualLabel（你选的：${options.firstOrNull { it.quality == selectedQuality }?.title ?: selectedQuality.name}）"
+                } else {
+                    "本曲按你选的音质播放"
+                },
+                color = contentTint.copy(alpha = 0.62f),
+                fontSize = 10.sp,
+                lineHeight = 13.sp,
+                maxLines = 2,
+                modifier = Modifier.padding(horizontal = 9.dp, vertical = 6.dp),
+            )
+            Spacer(Modifier.height(2.dp))
             options.forEachIndexed { index, option ->
                 QualityOptionRow(
                     source = source,

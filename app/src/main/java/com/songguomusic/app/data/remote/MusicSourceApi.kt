@@ -103,7 +103,38 @@ interface MusicSourceApi {
         @Query("timestamp") timestamp: Long = System.currentTimeMillis(),
     ): NeteaseLikedSongsResponse
 
+    /** 心动模式/智能播放：按歌单与起播歌曲生成智能续播列表（需登录 Cookie）。 */
+    @GET("api/playmode/intelligence/list")
+    suspend fun intelligenceList(
+        @Query("id") id: Long,
+        @Query("pid") pid: Long,
+        @Query("sid") sid: Long? = null,
+        @Header("Cookie") cookie: String,
+        @Query("timestamp") timestamp: Long = System.currentTimeMillis(),
+    ): NeteaseIntelligenceResponse
+
+    /** 私人 FM 场景模式：按场景子模式生成电台列表（需登录 Cookie）。 */
+    @FormUrlEncoded
+    @POST("api/personal/fm/mode")
+    suspend fun personalFmMode(
+        @Field("mode") mode: String,
+        @Field("submode") submode: String? = null,
+        @Header("Cookie") cookie: String,
+    ): NeteasePersonalFmResponse
+
 }
+
+@Serializable
+data class NeteaseIntelligenceResponse(
+    val code: Int = 0,
+    val data: List<NeteaseTrack> = emptyList(),
+)
+
+@Serializable
+data class NeteasePersonalFmResponse(
+    val code: Int = 0,
+    val data: List<NeteaseTrack> = emptyList(),
+)
 
 @Serializable
 data class NeteaseSearchResponse(

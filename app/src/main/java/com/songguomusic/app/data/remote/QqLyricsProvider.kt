@@ -128,7 +128,7 @@ class QqLyricsProvider @Inject constructor(
         ?.contentOrNull
 
     private companion object {
-        const val QQ_MUSICU_URL = "https://u.y.qq.com/cgi-bin/musicu.fcg"
+        const val QQ_MUSICU_URL = PlatformEndpoints.QqMusicu
         const val QQ_LEGACY_LYRIC_URL = "https://c.y.qq.com/lyric/fcgi-bin/fcg_query_lyric_new.fcg"
         const val WEB_USER_AGENT =
             "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"

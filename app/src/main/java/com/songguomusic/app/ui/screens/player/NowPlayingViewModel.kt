@@ -292,6 +292,10 @@ class NowPlayingViewModel @Inject constructor(
     internal fun currentLyricPlaybackPositionMs(songKey: String): Long? =
         playerController.currentLyricPlaybackPositionMs(songKey)
 
+    /** 同步当前歌词行到系统媒体通知/流体云（见 PlayerController.publishCurrentLyricLine）。 */
+    internal fun publishCurrentLyricLine(songKey: String, line: String?) =
+        playerController.publishCurrentLyricLine(songKey, line)
+
     fun setShowLyricsTranslation(enabled: Boolean) = viewModelScope.launch {
         settingsRepository.setShowLyricsTranslation(enabled)
     }

@@ -329,8 +329,8 @@ internal class NeteaseXeapiClient(
 
     private companion object {
         const val APP_VERSION = "9.5.61"
-        const val PUBLIC_KEY_URL = "https://interface.music.163.com/api/gorilla/anti/crawler/security/key/get"
-        const val PLAYBACK_URL = "https://interface3.music.163.com/xeapi/song/enhance/player/url/v1"
+        const val PUBLIC_KEY_URL = PlatformEndpoints.NeteasePublicKey
+        const val PLAYBACK_URL = PlatformEndpoints.NeteaseXeapiPlayback
         const val ANDROID_USER_AGENT =
             "NeteaseMusic/9.5.61.260802021928(9005061);Dalvik/2.1.0 (Linux; U; Android 12; HBN-AL00 Build/cd737a2.0)"
         const val XEAPI_SIGN_KEY =

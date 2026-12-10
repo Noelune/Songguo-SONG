@@ -1206,6 +1206,40 @@ class NeteaseAccountRepository @Inject constructor(
 
     private fun sanitizeDailySong(song: Song): Song = song.copy(remoteStreamUrl = null)
 
+    /** 是否已登录网易云（心动/场景 FM 的前置条件）。 */
+    suspend fun isLoggedIn(): Boolean = session.first()?.profile?.userId?.takeIf { it > 0 } != null
+
+    /**
+     * 心动模式取歌：以「我喜欢的音乐」歌单为种子调智能续播；[seedSongId] 为起播歌曲，
+     * 传 null 时用歌单里第一首。失败抛异常由调用方提示。
+     */
+    suspend fun loadHeartbeatList(seedSongId: Long? = null): List<Song> = withContext(Dispatchers.IO) {
+        val current = session.first() ?: error("请先登录网易云后使用心动模式")
+        val liked = api.likedSongs(current.profile.userId, current.cookie)
+        if (liked.code != 200) throw MetadataResponseException(liked.code, "读取「我喜欢的音乐」失败（${liked.code}）")
+        val likedIds = liked.ids.filter { it > 0 }
+        require(likedIds.isNotEmpty()) { "「我喜欢的音乐」为空，先红心几首歌再用心动模式" }
+        val seed = seedSongId?.takeIf { it in likedIds } ?: likedIds.first()
+        val pid = current.profile.userId
+        val response = api.intelligenceList(id = seed, pid = pid, sid = seed, cookie = current.cookie)
+        if (response.code != 200) throw MetadataResponseException(response.code, "心动模式加载失败（${response.code}），请稍后重试")
+        val tracks = response.data.filter { it.id > 0 }
+        require(tracks.isNotEmpty()) { "心动模式暂无推荐，请换一首起播歌曲重试" }
+        val privileges = tracks.mapNotNull(NeteaseTrack::privilege).associateBy(NeteasePrivilege::id)
+        tracks.map { it.toSong(privileges[it.id]).let(::sanitizeDailySong) }
+    }
+
+    /** 场景 FM 取歌（mode/submode 见接口文档，如 SCENE_RCMD + RELAX）。返回一批，播完可再拉下一批续播。 */
+    suspend fun loadSceneFm(mode: String, submode: String? = null): List<Song> = withContext(Dispatchers.IO) {
+        val current = session.first() ?: error("请先登录网易云后使用场景电台")
+        val response = api.personalFmMode(mode = mode, submode = submode, cookie = current.cookie)
+        if (response.code != 200) throw MetadataResponseException(response.code, "场景电台加载失败（${response.code}）")
+        val tracks = response.data.filter { it.id > 0 }
+        require(tracks.isNotEmpty()) { "该场景暂无歌曲，换个场景试试" }
+        val privileges = tracks.mapNotNull(NeteaseTrack::privilege).associateBy(NeteasePrivilege::id)
+        tracks.map { it.toSong(privileges[it.id]).let(::sanitizeDailySong) }
+    }
+
     private suspend fun readDailySongsFromDisk(accountId: String): CachedNeteaseDailySongs? = withContext(Dispatchers.IO) {
         val payload = runCatching {
             context.neteaseDailyCacheStore.data
@@ -2014,7 +2048,7 @@ private class NeteaseCryptoClient(
             "${URLEncoder.encode(it.key, "UTF-8")}=${URLEncoder.encode(it.value, "UTF-8")}"
         }
         val request = Request.Builder()
-            .url("https://interface.music.163.com/eapi/${path.removePrefix("/api/")}")
+            .url("${PlatformEndpoints.NeteaseEapi}${path.removePrefix("/api/")}")
             .header(
                 "User-Agent",
                 if (androidClient) {

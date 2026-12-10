@@ -154,7 +154,7 @@ class KugouCatalogProvider @Inject constructor(
                         mapOf(
                             "keyword" to query, "page" to "1", "pagesize" to "30", "userid" to "-1",
                             "clientver" to "2000", "platform" to "WebFilter", "filter" to "2",
-                            "iscorrection" to "1", "privilege_filter" to "0", "filter_ver" to "2", "appid" to "1014",
+                            "iscorrection" to "1", "privilege_filter" to "0", "filter_ver" to "2", "appid" to KugouWebProfile.WebAppId,
                         ).forEach { (key, value) -> addQueryParameter(key, value) }
                     }.build().toString()
                     val root = responses.getOrLoad(url) {

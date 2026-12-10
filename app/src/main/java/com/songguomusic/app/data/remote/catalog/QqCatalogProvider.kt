@@ -431,5 +431,5 @@ private fun qqStableId(value: String): Long {
     return id and Long.MAX_VALUE
 }
 private fun qqInvalidCatalog() = CatalogLoadException("QQ 音乐返回的资料不完整，请稍后重试")
-private const val QQ_CATALOG_URL = "https://u.y.qq.com/cgi-bin/musicu.fcg"
+private const val QQ_CATALOG_URL = PlatformEndpoints.QqMusicu
 private const val QQ_CATALOG_USER_AGENT = "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Mobile Safari/537.36"
