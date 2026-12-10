@@ -2333,8 +2333,7 @@ class PlayerController @Inject constructor(
             .setMediaMetadata(
                 item.mediaMetadata.buildUpon()
                     .setDisplayTitle(cleaned)
-                    .setDisplaySubtitle(if (cleaned != null) song.title else null)
-                    .setDisplayDescription(cleaned)
+                    .setDescription(cleaned)
                     .build()
             )
             .build()

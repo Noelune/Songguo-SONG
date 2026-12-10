@@ -8,6 +8,7 @@ import com.songguomusic.app.data.model.CatalogPage
 import com.songguomusic.app.data.model.MusicSource
 import com.songguomusic.app.data.model.Song
 import com.songguomusic.app.data.model.SongCatalogReferences
+import com.songguomusic.app.data.remote.PlatformEndpoints
 import java.security.MessageDigest
 import javax.inject.Inject
 import javax.inject.Singleton

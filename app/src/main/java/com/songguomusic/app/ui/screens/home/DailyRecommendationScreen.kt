@@ -155,6 +155,7 @@ class DailyRecommendationViewModel @Inject constructor(
         when (collection) {
             NeteaseRecommendationCollection.DAILY -> neteaseAccountRepository.peekCachedDailySongs(initialNeteaseAccountId)
             NeteaseRecommendationCollection.RADAR -> neteaseAccountRepository.peekCachedPrivateRadarSongs(initialNeteaseAccountId)
+            NeteaseRecommendationCollection.HEARTBEAT -> emptyList()
         }
     } else emptyList()
 

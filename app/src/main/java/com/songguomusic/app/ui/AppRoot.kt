@@ -170,6 +170,7 @@ import java.time.LocalDate
 
 private enum class PlayerSurfaceHost { NAVIGATION, FLOATING, PARKED }
 
+@Composable
 @OptIn(androidx.compose.ui.ExperimentalComposeUiApi::class)
 fun AppRoot(measureHomeStartup: Boolean = true, motionSettingsReady: Boolean = true) {
     // The saved material configuration remains the rendering source after removal of its editor UI.
