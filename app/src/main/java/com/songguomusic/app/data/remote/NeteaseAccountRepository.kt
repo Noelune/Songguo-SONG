@@ -1226,7 +1226,29 @@ class NeteaseAccountRepository @Inject constructor(
         val tracks = response.data.filter { it.id > 0 }
         require(tracks.isNotEmpty()) { "心动模式暂无推荐，请换一首起播歌曲重试" }
         val privileges = tracks.mapNotNull(NeteaseTrack::privilege).associateBy(NeteasePrivilege::id)
-        tracks.map { it.toSong(privileges[it.id]).let(::sanitizeDailySong) }
+        val songs = tracks.map { it.toSong(privileges[it.id]).let(::sanitizeDailySong) }
+        // 只放你红心体系里的原唱：标题/歌手带翻唱/cover/现场/低质标记的直接剔掉
+        val likedSet = likedIds.toSet()
+        val filtered = songs.filter { isHeartbeatWorthy(it, likedSet) }
+        if (filtered.isNotEmpty()) filtered else songs.filter { !isProbableCover(it) }
+    }
+
+    /** 心动准入：优先本人红心过的歌；翻唱/现场/低质版本一律排除。 */
+    private fun isHeartbeatWorthy(song: Song, likedIds: Set<Long>): Boolean {
+        if (isProbableCover(song)) return false
+        if (song.id in likedIds) return true
+        // 非红心歌只收标题干净、时长正常的原唱，避免算法塞冷门翻唱
+        return song.durationMs in 60_000L..12 * 60_000L
+    }
+
+    private fun isProbableCover(song: Song): Boolean {
+        val text = "${song.title} ${song.artist}".lowercase()
+        val markers = listOf(
+            "翻唱", "cover", "翻唱版", "现场版", "live", "演唱会", "翻唱歌曲",
+            "网络歌曲", "dj版", "dj歌曲", "串烧", "合辑", "翻唱专辑",
+            "翻唱练习", "练习生", "翻唱合集", "翻唱封面",
+        )
+        return markers.any { text.contains(it) }
     }
 
     /** 场景 FM 取歌（mode/submode 见接口文档，如 SCENE_RCMD + RELAX）。返回一批，播完可再拉下一批续播。 */

@@ -717,6 +717,16 @@ fun DailyRecommendationScreen(
         focusManager.clearFocus()
         cdMoreExpanded = false
     }
+    // 心动模式点进即播：列表就绪后自动开播首曲并进播放页
+    var heartbeatAutoPlayed by rememberSaveable(accountId) { mutableStateOf(false) }
+    LaunchedEffect(viewModel.collection, accountId, songs.size) {
+        if (viewModel.collection == NeteaseRecommendationCollection.HEARTBEAT &&
+            loggedIn && songs.isNotEmpty() && !heartbeatAutoPlayed
+        ) {
+            heartbeatAutoPlayed = true
+            playAll()
+        }
+    }
     LaunchedEffect(songs) { shelfPosition.floatValue = clampDailyCoverShelfPosition(shelfPosition.floatValue, songs.size) }
     val canWarmPlaybackTransport = viewModel.source == MusicSource.NETEASE && loggedIn && songs.isNotEmpty()
     LaunchedEffect(viewModel, accountId, canWarmPlaybackTransport) {

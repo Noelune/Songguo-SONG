@@ -381,9 +381,9 @@ enum class HomeModule(
 private val legacyHomeModuleOrder = HomeModule.entries.filterNot { it == HomeModule.LISTENING_CURVE }
 
 val DEFAULT_HOME_MODULE_ORDER: List<HomeModule> = listOf(
+    HomeModule.NETEASE_HEARTBEAT,
     HomeModule.NETEASE_DAILY,
     HomeModule.NETEASE_RADAR,
-    HomeModule.NETEASE_HEARTBEAT,
     HomeModule.QQ_DAILY,
     HomeModule.KUGOU_DAILY,
     HomeModule.PLUGIN_RECOMMENDATIONS,
@@ -393,8 +393,15 @@ val DEFAULT_HOME_MODULE_ORDER: List<HomeModule> = listOf(
     HomeModule.LISTENING_CURVE,
 )
 
+// 简约默认布局：只留心动/网易每日/最近播放，其余卡收进编辑托盘，需要时一键恢复。
 private val defaultHiddenHomeModules: Set<String> = setOf(
     HomeModule.LISTENING_CURVE.id,
+    HomeModule.NETEASE_RADAR.id,
+    HomeModule.QQ_DAILY.id,
+    HomeModule.KUGOU_DAILY.id,
+    HomeModule.PLUGIN_RECOMMENDATIONS.id,
+    HomeModule.WEEKLY_LISTENING.id,
+    HomeModule.IMMERSIVE.id,
 )
 
 private val homeModulesById = DEFAULT_HOME_MODULE_ORDER.associateBy(HomeModule::id)

@@ -1754,6 +1754,8 @@ class PlayerController @Inject constructor(
         if (index !in queueSongs.indices) return
         listeningIntent(if (index == currentQueueIndex()) ListeningEndReason.EXPLICIT_REPLAY else ListeningEndReason.REPLACED_INTENT)
         prepareForExplicitPlayback()
+        player.play()
+        suppressPendingAutoplay = false
         playbackFailureNotices.clear()
         val lazyIndex = lazyOnlineQueueIndex
         if (lazyIndex != null) {
@@ -2270,6 +2272,9 @@ class PlayerController @Inject constructor(
         if (deferStartupAction(action = ::next)) return
         listeningIntent(ListeningEndReason.NEXT)
         prepareForExplicitPlayback()
+        // 暂停状态下点下一首必须续播；setMediaItem 会清 playWhenReady，这里显式恢复意图
+        player.play()
+        suppressPendingAutoplay = false
         val restoredIndex = lazyOnlineQueueIndex
         if (restoredIndex != null && queueSongs.isNotEmpty()) {
             // 心动会话尾部续拉：只剩当前一首且还有续拉器时先拉下一批再切歌
@@ -2292,6 +2297,8 @@ class PlayerController @Inject constructor(
         if (deferStartupAction(action = ::previous)) return
         listeningIntent(ListeningEndReason.PREVIOUS)
         prepareForExplicitPlayback()
+        player.play()
+        suppressPendingAutoplay = false
         val restoredIndex = lazyOnlineQueueIndex
         if (restoredIndex != null && queueSongs.isNotEmpty()) {
             playLazyOnlineQueueAt(previousLazyQueueIndex(restoredIndex))
